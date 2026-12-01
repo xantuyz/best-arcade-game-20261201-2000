@@ -1,0 +1,24 @@
+/* Snapline: the canvas fills the window while keeping its 1280x720 field. */
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #08121c;
+  overflow: hidden;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+}
+
+#game {
+  width: min(100vw, calc(100vh * 1280 / 720));
+  height: min(100vh, calc(100vw * 720 / 1280));
+  display: block;
+  background: #08121c;
+  cursor: crosshair;
+}
