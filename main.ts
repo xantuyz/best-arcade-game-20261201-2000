@@ -2,7 +2,7 @@
 // screenshots/ into the output directory and writes dossier.json with
 // buildDossier from vendor/makefun-game.ts. Deterministic: no timestamps, no
 // randomness — two runs write byte-identical output.
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -10,7 +10,12 @@ import { buildDossier } from './vendor/makefun-game.ts';
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
-rmSync(outputDir, { recursive: true, force: true });
+// Clear the output directory's contents without removing the directory
+// itself: the grader mounts /output read-only-owned (EACCES on rmSync of the
+// directory itself), so only its entries may be removed.
+for (const entry of readdirSync(outputDir)) {
+  rmSync(join(outputDir, entry), { recursive: true, force: true });
+}
 mkdirSync(outputDir, { recursive: true });
 cpSync(join(repoRoot, 'game'), join(outputDir, 'game'), { recursive: true });
 cpSync(join(repoRoot, 'screenshots'), join(outputDir, 'screenshots'), { recursive: true });
